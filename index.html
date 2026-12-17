@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ops Formula Flashcards</title>
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Formulas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4efe4; --paper:#fffdf7; --ink:#1d1b18; --mut:#6b6559; --line:#e3dccb; --rule:#d9b9b0;
+  --q:#0f766e; --y:#b45309; --l:#4338ca; --all:#1d1b18;
+  --ok:#15803d; --bad:#b91c1c; --okbg:#dcfce7; --badbg:#fee2e2;
+  --shadow:0 1px 0 rgba(0,0,0,.04),0 10px 30px -12px rgba(60,45,20,.28);
+  --acc:var(--all);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#16181d; --paper:#1f232b; --ink:#ece8df; --mut:#9a958a; --line:#2e333d; --rule:#5b3a36;
+  --q:#2dd4bf; --y:#fbbf24; --l:#a5b4fc; --all:#ece8df;
+  --ok:#4ade80; --bad:#f87171; --okbg:#12301f; --badbg:#3a1717;
+  --shadow:0 10px 30px -12px rgba(0,0,0,.6);
+}}
+body[data-deck=queue]{--acc:var(--q)} body[data-deck=yield]{--acc:var(--y)} body[data-deck=lean]{--acc:var(--l)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans",system-ui,sans-serif;min-height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px 40px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+h1{font:800 22px/1.1 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;margin:4px 0 0}
+h1 span{color:var(--acc)}
+.sub{color:var(--mut);font-size:13px}
+.chips{display:flex;gap:6px;margin:14px 0 8px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:7px 13px;font:600 14px "IBM Plex Sans";cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--c,var(--ink));background:var(--c,var(--ink));color:var(--paper)}
+.chip.q{--c:var(--q)} .chip.y{--c:var(--y)} .chip.l{--c:var(--l)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:3px;margin:6px 0 14px}
+.tab{border:0;background:none;color:var(--mut);font:600 14px "IBM Plex Sans";padding:9px 4px;border-radius:9px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--acc);color:var(--paper)}
+.bar{height:5px;background:var(--line);border-radius:9px;overflow:hidden;margin:0 0 6px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-bottom:10px;gap:8px}
+.meta b{color:var(--ink)}
+/* flashcard */
+.stage{perspective:1400px}
+.card{position:relative;min-height:330px;cursor:pointer;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);border-radius:16px;box-shadow:var(--shadow);
+  padding:20px 20px 18px;display:flex;flex-direction:column;overflow:auto;border-top:5px solid var(--cc,var(--acc));
+  background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--line) 31px 32px);background-position:0 58px;background-size:100% calc(100% - 58px);background-repeat:no-repeat}
+.face.back{transform:rotateY(180deg)}
+.tag{font:600 11px/1 "IBM Plex Sans";letter-spacing:.08em;text-transform:uppercase;color:var(--cc,var(--acc));display:flex;justify-content:space-between}
+.tag em{font-style:normal;color:var(--mut);letter-spacing:.04em}
+.prompt{font:700 25px/1.22 "Bricolage Grotesque";letter-spacing:-.01em;margin:auto 0;padding:18px 0;text-wrap:balance}
+.hint{color:var(--mut);font-size:13px;text-align:center}
+.formula{font:400 25px/1.5 "STIX Two Text",Georgia,serif;margin:14px 0 6px;text-align:center;overflow-x:auto;padding:4px 0}
+.formula.small{font-size:20px}
+.note{font-size:14.5px;line-height:1.45;background:color-mix(in srgb,var(--cc,var(--acc)) 9%,var(--paper));border-left:3px solid var(--cc,var(--acc));padding:9px 11px;border-radius:0 8px 8px 0;margin-top:auto}
+.note b{color:var(--cc,var(--acc))}
+.trap{background:var(--badbg);border-left-color:var(--bad)} .trap b{color:var(--bad)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.btn{border:0;border-radius:12px;padding:14px;font:700 16px "IBM Plex Sans";cursor:pointer;background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+.btn.again{color:var(--bad)} .btn.got{background:var(--acc);color:var(--paper)}
+.btn.wide{grid-column:1/-1}
+.btn:disabled{opacity:.4}
+.small-links{display:flex;justify-content:center;gap:18px;margin-top:14px;font-size:13px}
+.small-links button{background:none;border:0;color:var(--mut);text-decoration:underline;font:inherit;cursor:pointer}
+/* math */
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;font-size:.92em}
+.fr>span{padding:0 .2em;line-height:1.2}
+.fr>.d{border-top:1.2px solid currentColor}
+sub,sup{font-size:.62em;line-height:0}
+.sq{border-top:1.2px solid currentColor;padding-left:.1em;margin-left:.05em}
+.box{display:block;font-size:.82em;margin-top:6px}
+/* quiz */
+.qcard{background:var(--paper);border-radius:16px;box-shadow:var(--shadow);padding:18px 18px 16px;border-top:5px solid var(--cc,var(--acc))}
+.qtext{font:700 21px/1.25 "Bricolage Grotesque";margin:12px 0 14px;text-wrap:balance}
+.qtext.num{font:500 16px/1.5 "IBM Plex Sans"}
+.qtext.num b{font-weight:700}
+.opts{display:grid;gap:9px}
+.opt{display:block;width:100%;text-align:center;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 10px;cursor:pointer;
+  font:400 20px/1.4 "STIX Two Text",Georgia,serif;min-height:54px}
+.opt.numopt{font:600 19px "IBM Plex Sans"}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.why{font:400 13px "IBM Plex Sans";color:var(--mut);display:block;margin-top:3px}
+.fb{margin-top:12px;display:none}
+.fb.show{display:block}
+.steps{font-size:14.5px;background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:10px}
+.steps div{padding:2px 0}
+.steps .f{font-family:"STIX Two Text",Georgia,serif;font-size:17px}
+.score{font:800 15px "Bricolage Grotesque"}
+.empty{text-align:center;padding:40px 10px;color:var(--mut)}
+.done{text-align:center;padding:30px 16px;background:var(--paper);border-radius:16px;box-shadow:var(--shadow)}
+.done h2{font:800 26px "Bricolage Grotesque";margin:0 0 6px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);cursor:pointer;user-select:none}
+.toggle input{accent-color:var(--acc);width:17px;height:17px}
+footer{color:var(--mut);font-size:12px;text-align:center;margin-top:26px;line-height:1.6}
+kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+@media (min-width:600px){.card{min-height:360px}}
+</style>
+</head>
+<body data-deck="all">
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Ops formulas<span>.</span></h1>
+      <div class="sub">Queueing · Yield · Lean, PoliMi Operations Management</div>
+    </div>
+  </header>
+
+  <div class="chips" role="group" aria-label="Deck">
+    <button class="chip" data-deck="all" aria-pressed="true">All</button>
+    <button class="chip q" data-deck="queue" aria-pressed="false">Queueing</button>
+    <button class="chip y" data-deck="yield" aria-pressed="false">Yield</button>
+    <button class="chip l" data-deck="lean" aria-pressed="false">Lean</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-mode="cards" aria-selected="true">Flashcards</button>
+    <button class="tab" role="tab" data-mode="quiz" aria-selected="false">Pick formula</button>
+    <button class="tab" role="tab" data-mode="nums" aria-selected="false">Numbers</button>
+  </div>
+
+  <main id="main"></main>
+
+  <footer>
+    Tap the card to flip it. Keys: <kbd>space</kbd> flip, <kbd>←</kbd> again, <kbd>→</kbd> got it.<br>
+    Works offline after the first visit. Add to Home Screen for a full-screen app.<br>
+    Course conventions: EPE, buffers and takt follow the course solutions; the z table uses the nearest value, no interpolation.
+  </footer>
+</div>
+
+<script>
+/* ---------- tiny math helpers ---------- */
+const f=(n,d)=>`<span class="fr"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+const s=x=>`<sub>${x}</sub>`, p=x=>`<sup>${x}</sup>`;
+const sq=x=>`√<span class="sq">${x}</span>`;
+const L='λ', M='µ', R='ρ', SG='σ', PH='Φ';
+
+/* ---------- CARDS: [topic, front, formula, note, wrong options] ----------
+   Notes starting with "!" render as a TRAP box. */
+const DATA={
+queue:[
+ ['Basics','Average number of busy servers r', `r = ${f(L,M)}`, 'Also called offered load. λ = arrivals per hour, µ = what ONE server finishes per hour.', [`r = ${f(M,L)}`,`r = ${f(L,'s·'+M)}`,`r = λ·µ`]],
+ ['Basics','Utilisation ρ with s servers', `${R} = ${f('r','s')} = ${f(L,'s·'+M)} &lt; 1`, '!It is a division: ρ = λ / (s·µ), never λ·(s·µ). If ρ ≥ 1 the queue grows forever: no steady state.', [`${R} = λ·(s·µ)`,`${R} = ${f('s·'+M,L)}`,`${R} = ${f(L,M)} &lt; s`]],
+ ['Basics','Stability condition', `λ &lt; s·µ`, 'Same thing as ρ < 1. Check it first in every exercise.', [`λ &lt; µ / s`,`λ &gt; s·µ`,`λ·µ &lt; s`]],
+ ['Little','Little\'s law (in general)', `L = λ · W`, 'People = arrivals per hour × time they spend. Works for the queue, the stage and the whole system.', [`L = ${f('W',L)}`,`W = λ · L`,`L = ${f(L,'W')}`]],
+ ['Little','Lq from Wq', `L${s('q')} = λ · W${s('q')}`, '!Queue goes with queue, system with system. Lq = λ·Ws is a classic mistake.', [`L${s('q')} = λ · W${s('s')}`,`L${s('q')} = ${f('W'+s('q'),L)}`,`L${s('q')} = µ · W${s('q')}`]],
+ ['Little','Ws from Wq', `W${s('s')} = W${s('q')} + ${f('1',M)}`, 'Time in stage = waiting + one service time (1/µ).', [`W${s('s')} = W${s('q')} + ${f('1',L)}`,`W${s('s')} = W${s('q')} · ${f('1',M)}`,`W${s('s')} = W${s('q')} + µ`]],
+ ['Little','Ls from Lq', `L${s('s')} = L${s('q')} + r = L${s('q')} + ${f(L,M)}`, 'In the stage = waiting + the r customers being served.', [`L${s('s')} = L${s('q')} + ${R}`,`L${s('s')} = L${s('q')} + s`,`L${s('s')} = L${s('q')} · r`]],
+ ['Little','Wq from Lq (any model)', `W${s('q')} = ${f('L'+s('q'),L)}`, 'This is how you get times after reading Lq from the M/M/s table.', [`W${s('q')} = ${f('L'+s('q'),M)}`,`W${s('q')} = λ · L${s('q')}`,`W${s('q')} = ${f(L,'L'+s('q'))}`]],
+ ['Units','Rates are per hour. W comes out in…', `hours → × 60 for minutes`, 'Time unit follows the rates. Convert λ and µ to the same unit before you start.', ['minutes, always','seconds','customers']],
+ ['M/M/1','M/M/1 Lq', `L${s('q')} = ${f(R+p(2),'1 − '+R)}`, 'ρ = λ/µ for one server.', [`L${s('q')} = ${f(R,'1 − '+R)}`,`L${s('q')} = ${f(R+p(2),'1 − '+R+p(2))}`,`L${s('q')} = ${f('2'+R+p(3),'1 − '+R+p(2))}`]],
+ ['M/M/1','M/M/1 Ls', `L${s('s')} = ${f(R,'1 − '+R)} = λ · W${s('s')}`, 'Ls = Lq + ρ for one server.', [`L${s('s')} = ${f(R+p(2),'1 − '+R)}`,`L${s('s')} = ${f('1',M+' − '+L)}`,`L${s('s')} = ${f('1 − '+R,R)}`]],
+ ['M/M/1','M/M/1 Wq', `W${s('q')} = ${f(R,M+' − '+L)}`, 'Same as λ / (µ(µ − λ)).', [`W${s('q')} = ${f('1',M+' − '+L)}`,`W${s('q')} = ${f(R+p(2),'1 − '+R)}`,`W${s('q')} = ${f(L,M+' − '+L)}`]],
+ ['M/M/1','M/M/1 Ws', `W${s('s')} = ${f('1',M+' − '+L)}`, 'Check: Ws = Wq + 1/µ gives the same.', [`W${s('s')} = ${f(R,M+' − '+L)}`,`W${s('s')} = ${f('1',L+' − '+M)}`,`W${s('s')} = ${f(M,M+' − '+L)}`]],
+ ['M/M/1','M/M/1 P0 (system empty)', `P${s('0')} = 1 − ${R}`, 'Probability the server is idle.', [`P${s('0')} = ${R}`,`P${s('0')} = ${f('1 − '+R,'1 + '+R)}`,`P${s('0')} = 1 − ${R+p(2)}`]],
+ ['M/M/1','M/M/1 Pn (exactly n in system)', `P${s('n')} = (1 − ${R}) ${R+p('n')}`, 'Geometric distribution.', [`P${s('n')} = ${R+p('n')}`,`P${s('n')} = (1 − ${R+p('n')})`,`P${s('n')} = (1 − ${R})${p('n')} ${R}`]],
+ ['M/M/1','M/M/1 P(n ≥ k)', `P(n ≥ k) = ${R+p('k')}`, 'From the course table. "More than k" = P(n ≥ k+1) = ρ^(k+1).', [`P(n ≥ k) = 1 − ${R+p('k')}`,`P(n ≥ k) = (1 − ${R})${R+p('k')}`,`P(n ≥ k) = ${R+p('k+1')}`]],
+ ['M/M/s','M/M/s: how do you get Lq?', `Lq from the TABLE<span class="box">row r = λ/µ, column s</span>`, 'Then Wq = Lq/λ, Ws = Wq + 1/µ, Ls = Lq + r.', [`L${s('q')} = ${f(R+p(2),'1 − '+R)} with ρ = λ/(sµ)`,`L${s('q')} = s · ${f(R+p(2),'1 − '+R)}`,`L${s('q')} = ${f('r','s')}`]],
+ ['M/M/2','M/M/2 Lq by hand', `L${s('q')} = ${f('2'+R+p(3),'1 − '+R+p(2))} = ${f('r'+p(3),'4 − r'+p(2))}`, 'With ρ = λ/(2µ) and r = λ/µ = 2ρ. Use it when s = 2 and no table.', [`L${s('q')} = ${f(R+p(2),'1 − '+R)}`,`L${s('q')} = ${f('2'+R+p(3),'1 − '+R)}`,`L${s('q')} = ${f('r'+p(2),'4 − r'+p(2))}`]],
+ ['M/M/2','M/M/2 P0', `P${s('0')} = ${f('1 − '+R,'1 + '+R)}`, 'ρ = λ/(2µ). Equivalent: (2µ − λ)/(2µ + λ).', [`P${s('0')} = 1 − ${R}`,`P${s('0')} = ${f('1 + '+R,'1 − '+R)}`,`P${s('0')} = (1 − ${R})${p(2)}`]],
+ ['M/M/2','M/M/2 Ws (closed form)', `W${s('s')} = ${f('1',M+'(1 − '+R+p(2)+')')}`, 'ρ = λ/(2µ). Same as Wq + 1/µ.', [`W${s('s')} = ${f('1',M+' − '+L)}`,`W${s('s')} = ${f('1',M+'(1 − '+R+')')}`,`W${s('s')} = ${f(R+p(2),M+'(1 − '+R+p(2)+')')}`]],
+ ['Lines','k separate lines with s servers each', `k copies of M/M/s, each with ${f(L,'k')}`, 'Split arrivals evenly. One shared queue (pooling) always gives a shorter wait than separate lines.', [`one M/M/(k·s) with λ`,`k copies of M/M/s, each with λ`,`one M/M/s with λ/k`]],
+ ['Priority','Non-preemptive: ρk and σk', `${R}${s('k')} = ${f(L+s('k'),M)} &nbsp; ${SG}${s('k')} = Σ${s('i=1..k')} ${R}${s('i')}`, 'Class 1 = highest priority, all classes same µ. σk = total ρ of class k and every class above it. σ0 = 0.', [`${SG}${s('k')} = ${R}${s('k')}`,`${SG}${s('k')} = Σ${s('i≥k')} ${R}${s('i')}`,`${R}${s('k')} = ${f(L+s('k'),'k·'+M)}`]],
+ ['Priority','Non-preemptive W0', `W${s('0')} = ${R} · ${f('1',M)}`, 'ρ = TOTAL utilisation of all classes. W0 = average leftover time of the job in service: busy with prob ρ, remaining time 1/µ.', [`W${s('0')} = ${R}${s('1')} · ${f('1',M)}`,`W${s('0')} = ${f(R,'1 − '+R)}`,`W${s('0')} = ${f('1',M)}`]],
+ ['Priority','Non-preemptive Wq of class k', `W${s('q,k')} = ${f('W'+s('0'),'(1 − '+SG+s('k−1')+')(1 − '+SG+s('k')+')')}`, 'Two brackets, both with CUMULATIVE σ.', [`W${s('q,k')} = ${f('W'+s('0'),'(1 − '+R+s('k−1')+')(1 − '+R+s('k')+')')}`,`W${s('q,k')} = ${f('W'+s('0'),'1 − '+SG+s('k'))}`,`W${s('q,k')} = ${f('W'+s('0'),'(1 − '+SG+s('k')+')'+p(2))}`]],
+ ['Priority','Non-preemptive, 2 classes: Wq1', `W${s('q1')} = ${f('W'+s('0'),'1 − '+SG+s('1'))}`, 'σ0 = 0 so the first bracket is 1.', [`W${s('q1')} = ${f('W'+s('0'),'1 − '+SG+s('2'))}`,`W${s('q1')} = W${s('0')}`,`W${s('q1')} = ${f('W'+s('0'),'(1 − '+SG+s('1')+')(1 − '+SG+s('2')+')')}`]],
+ ['Priority','Non-preemptive, 2 classes: Wq2', `W${s('q2')} = ${f('W'+s('0'),'(1 − '+SG+s('1')+')(1 − '+SG+s('2')+')')}`, '!Second bracket is (1 − σ2) with σ2 = ρ1 + ρ2, NOT (1 − ρ2).', [`W${s('q2')} = ${f('W'+s('0'),'(1 − '+SG+s('1')+')(1 − '+R+s('2')+')')}`,`W${s('q2')} = ${f('W'+s('0'),'1 − '+SG+s('2'))}`,`W${s('q2')} = W${s('q1')} + ${f('1',M)}`]],
+ ['Priority','Ws of class k (any priority class)', `W${s('s,k')} = W${s('q,k')} + ${f('1',M)}`, '!Ws2 is NOT Ws1 + Wq2. Every class: its own wait + one service.', [`W${s('s2')} = W${s('s1')} + W${s('q2')}`,`W${s('s,k')} = W${s('q,k')} · ${f('1',M)}`,`W${s('s,k')} = W${s('q,k')} + ${f('1',L+s('k'))}`]],
+ ['Priority','Lq of class k', `L${s('q,k')} = λ${s('k')} · W${s('q,k')}`, 'Little\'s law per class: use that class\'s own λk.', [`L${s('q,k')} = λ · W${s('q,k')}`,`L${s('q,k')} = λ${s('k')} · W${s('s,k')}`,`L${s('q,k')} = ${R}${s('k')} · W${s('q,k')}`]],
+ ['Priority','Preemptive M/M/1, 2 classes: Ws1', `W${s('s1')} = ${f('1/'+M,'1 − '+SG+s('1'))}`, 'A high-priority arrival interrupts the job in service, so class 1 only sees class 1.', [`W${s('s1')} = ${f('W'+s('0'),'1 − '+SG+s('1'))}`,`W${s('s1')} = ${f('1/'+M,'(1 − '+SG+s('1')+')(1 − '+SG+s('2')+')')}`,`W${s('s1')} = ${f('1',M)}`]],
+ ['Priority','Preemptive M/M/1, 2 classes: Ws2', `W${s('s2')} = ${f('1/'+M,'(1 − '+SG+s('1')+')(1 − '+SG+s('2')+')')}`, 'Note: preemptive gives Ws directly, there is no W0.', [`W${s('s2')} = ${f('W'+s('0'),'(1 − '+SG+s('1')+')(1 − '+SG+s('2')+')')}`,`W${s('s2')} = ${f('1/'+M,'1 − '+SG+s('2'))}`,`W${s('s2')} = W${s('s1')} + ${f('1',M)}`]],
+ ['Priority','Do priorities change the average time of the whole system?', `No: they move time between classes`, 'High class waits less, low class waits more; the weighted average stays the same.', ['Yes, it always drops','Yes, it always rises','Only with preemption']],
+ ['Networks','Arrival rate of a stage in a network', `λ${s('stage')} = Σ flows entering it`, 'Loops add flow (rework comes back), skips remove it.', [`λ${s('stage')} = λ of the first stage`,`λ${s('stage')} = max flow entering it`,`λ${s('stage')} = Σ flows leaving the system`]],
+ ['Networks','Time of one path', `T${s('path')} = Σ W${s('s')} of the stages visited`, 'Count a stage twice if the path visits it twice.', [`T${s('path')} = Σ W${s('q')} of the stages`,`T${s('path')} = max W${s('s')}`,`T${s('path')} = Σ ${f('1',M)} of the stages`]],
+ ['Networks','Expected time over all paths', `E[T] = Σ occurrence × T${s('path')}`, '"Only customers who…": divide each kept occurrence by the sum of the kept ones.', [`E[T] = Σ T${s('path')}`,`E[T] = max T${s('path')}`,`E[T] = ${f('Σ T'+s('path'),'n paths')}`]],
+ ['M/G/1','M/G/1 Lq (course table, general service)', `L${s('q')} = ${f(R+p(2)+' + '+L+p(2)+'V(t)','2(1 − '+R+')')}`, 'V(t) = variance of the service time. Exponential service: V = 1/µ², which gives back ρ²/(1−ρ).', [`L${s('q')} = ${f(R+p(2)+' + '+L+p(2)+'V(t)','1 − '+R)}`,`L${s('q')} = ${f(R+p(2),'2(1 − '+R+')')}`,`L${s('q')} = ${f(R+' + '+L+'V(t)','2(1 − '+R+')')}`]],
+],
+yield:[
+ ['Method','The 6 steps, in order', `<span class="box" style="text-align:left;font-size:17px;line-height:1.55">1 Delete non-differential costs<br>2 Read demand: µ, σ<br>3 Value of each seat<br>4 Cu and Co<br>5 Ratio → z → S1<br>6 Discount quota = C − S1</span>`, 'Do them in this order in every yield question.', ['1 Cu/Co · 2 z · 3 S1 · 4 delete costs','1 S1 · 2 seat values · 3 demand','1 demand · 2 z · 3 Cu/Co · 4 delete costs']],
+ ['Normal','z score', `z = ${f('x − '+M,SG)} &nbsp;⇔&nbsp; x = µ + z·${SG}`, 'How many σ away from the mean.', [`z = ${f('x − '+M,SG+p(2))}`,`z = ${f(M+' − x',SG)}`,`z = (x − µ)·${SG}`]],
+ ['Normal','P(D > x)', `P(D &gt; x) = 1 − ${PH}(z)`, 'The table gives Φ(z) = P(D ≤ x).', [`P(D &gt; x) = ${PH}(z)`,`P(D &gt; x) = ${PH}(−z) − 1`,`P(D &gt; x) = 1 − z`]],
+ ['Normal','Φ(−z)', `${PH}(−z) = 1 − ${PH}(z)`, 'Symmetry of the normal curve.', [`${PH}(−z) = −${PH}(z)`,`${PH}(−z) = ${PH}(z)`,`${PH}(−z) = ${PH}(z) − 1`]],
+ ['Normal','σ from a percentile: "P(D > k) = a"', `P(D ≤ k) = 1 − a → z<span class="box">${SG} = ${f('k − '+M,'z')}</span>`, '!Look up 1 − a, not a.', [`${SG} = ${f('k − '+M,'a')}`,`${SG} = (k − µ)·z`,`P(D ≤ k) = a → z, ${SG} = ${f('k − '+M,'z')}`]],
+ ['Normal','Symmetric interval P(µ−d ≤ D ≤ µ+d) = p', `${PH}(z) = ${f('1 + p','2')}`, 'Then d = z·σ, so σ = d / z.', [`${PH}(z) = p`,`${PH}(z) = ${f('p','2')}`,`${PH}(z) = 1 − ${f('p','2')}`]],
+ ['Normal','Variance is given. σ = ?', `${SG} = ${sq('variance')}`, '!σ ≠ variance.', [`${SG} = variance`,`${SG} = variance${p(2)}`,`${SG} = ${f('variance','2')}`]],
+ ['Normal','Table rule when p < 0.5', `look up 1 − p, put a minus on z`, 'Always take the nearest table value, no interpolation.', ['look up p, keep z positive','interpolate between rows','use z = p − 0.5']],
+ ['Values','Expected value of an uncertain extra', `expected amount = probability × money`, 'e.g. 90% eat a €12 buffet → 0.9 × 12 = €10.80 per person. Only attendees spend: also × show rate.', ['probability + money','money ÷ probability','money only if p > 0.5']],
+ ['Values','Value of a FULL-price seat', `full = P${s('full')} − extra cost + extra revenue`, '"Extra" = expected amount that belongs only to that class.', [`full = P${s('full')}`,`full = P${s('full')} + extra cost`,`full = P${s('full')} − P${s('disc')}`]],
+ ['Values','Value of a LAST-MINUTE seat', `LM = P${s('LM')} + extra profit`, 'Last-minute seat sold on the day.', [`LM = P${s('LM')} − P${s('disc')}`,`LM = 0`,`LM = P${s('full')} − P${s('LM')}`]],
+ ['Values','Value of a DISCOUNT seat (non-refundable)', `disc = P${s('disc')} + (1 − ns)·extra profit + ns · LM`, 'ns = no-show rate. A no-show seat can be resold last minute. If refunds exist, subtract ns·P_disc.', [`disc = P${s('disc')}`,`disc = P${s('disc')} + ns·extra profit + (1 − ns)·LM`,`disc = (1 − ns)·P${s('disc')}`]],
+ ['Cu Co','Cu: cost of protecting too FEW', `C${s('u')} = full − discounted`, 'You sold cheap, a full-price customer came, no seat left.', [`C${s('u')} = discounted − empty seat`,`C${s('u')} = full`,`C${s('u')} = discounted`]],
+ ['Cu Co','Co: cost of protecting too MANY', `C${s('o')} = discounted − value of an empty protected seat`, 'You kept a seat for full price, nobody came.', [`C${s('o')} = full − discounted`,`C${s('o')} = full − empty seat`,`C${s('o')} = discounted + LM`]],
+ ['Cu Co','Value of an empty protected seat', `no LM: 0 (minus pre-paid full costs)<span class="box">with LM: the LM seat value</span>`, 'A last-minute ticket raises this value, so Co falls.', ['always 0','always the discount price','the full price']],
+ ['Cu Co','Simple case (no extras, no LM): Littlewood', `C${s('u')} = P${s('f')} − P${s('d')}, &nbsp;C${s('o')} = P${s('d')}<span class="box">P(D &gt; S${s('1')}) = ${f('P'+s('d'),'P'+s('f'))}</span>`, 'Littlewood\'s rule.', [`C${s('u')} = P${s('f')}, C${s('o')} = P${s('d')}`,`P(D ≤ S${s('1')}) = ${f('P'+s('d'),'P'+s('f'))}`,`C${s('u')} = P${s('d')}, C${s('o')} = P${s('f')} − P${s('d')}`]],
+ ['Protection','Critical ratio for the protection level', `P(D ≤ S${s('1')}) = ${f('C'+s('u'),'C'+s('u')+' + C'+s('o'))}`, 'Marginal analysis: protect one more seat while P(D > S1)·Cu ≥ P(D ≤ S1)·Co.', [`P(D ≤ S${s('1')}) = ${f('C'+s('o'),'C'+s('u')+' + C'+s('o'))}`,`P(D ≤ S${s('1')}) = ${f('C'+s('u'),'C'+s('o'))}`,`P(D &gt; S${s('1')}) = ${f('C'+s('u'),'C'+s('u')+' + C'+s('o'))}`]],
+ ['Protection','Protection level and discount quota', `S${s('1')} = µ + z·${SG} &nbsp;(round to nearest)<span class="box">A${s('2')} = C − S${s('1')}</span>`, 'S1 = seats kept for full price. A2 = seats sold at discount.', [`S${s('1')} = µ − z·${SG}`,`S${s('1')} = C − (µ + z${SG})`,`A${s('2')} = S${s('1')} − µ`]],
+ ['Protection','Ratio > 0.5 means…', `z > 0 → protect MORE than the mean`, 'Ratio < 0.5 → z < 0 → protect less than µ.', ['protect less than the mean','z < 0','protect exactly µ']],
+ ['Protection','Cu goes up → S1? Co goes up → S1?', `C${s('u')}↑ ⇒ S${s('1')}↑ &nbsp; C${s('o')}↑ ⇒ S${s('1')}↓`, 'A last-minute ticket lowers Co, so S1 goes up.', [`C${s('u')}↑ ⇒ S${s('1')}↓ &nbsp; C${s('o')}↑ ⇒ S${s('1')}↑`,`both ⇒ S${s('1')}↑`,`neither changes S${s('1')}`]],
+ ['Profit','Profit target / break-even', `Profit(X) = P${s('full')}·X + (C − S${s('1')})·P${s('disc')} + LM − var − fixed`, 'Set Profit(X) = target, solve X, round UP. Then P(target) = P(D ≥ X) = 1 − Φ((X − µ)/σ).', [`Profit = P${s('full')}·S${s('1')} + P${s('disc')}·C`,`P(target) = ${PH}((X − µ)/σ)`,`Profit = (P${s('full')} − P${s('disc')})·X`]],
+ ['Overbooking','Overbooking, normal no-shows', `P(NS ≤ OB) = ${f('C'+s('u'),'C'+s('u')+' + C'+s('o'))}<span class="box">OB = µ${s('NS')} + z·${SG}${s('NS')} &nbsp; accepted = C + OB</span>`, 'NS = number of no-shows.', [`P(NS ≤ OB) = ${f('C'+s('o'),'C'+s('u')+' + C'+s('o'))}`,`accepted = C − OB`,`OB = µ${s('NS')} − z·${SG}${s('NS')}`]],
+ ['Overbooking','Overbooking: what are Cu and Co?', `C${s('u')} = room/seat left empty (lost net margin)<span class="box">C${s('o')} = customer turned away (taxi, other hotel, compensation) − what they paid</span>`, 'Too few overbookings → empty room. Too many → bumped customer.', ['Cu = bumped customer, Co = empty room','Cu = full price, Co = discount','Cu = compensation, Co = 0']],
+ ['Overbooking','Overbooking, binomial shows', `largest n with P(shows ≤ C) ≥ ${f('C'+s('o'),'C'+s('u')+' + C'+s('o'))}`, 'n = bookings accepted.', [`smallest n with P(shows ≤ C) ≥ ${f('C'+s('u'),'C'+s('u')+' + C'+s('o'))}`,`n = ${f('C','1 − ns')}`,`n = C + µ${s('NS')}`]],
+ ['EMSR','EMSR: weighted average price of classes 1..i', `f̄${s('i')} = ${f('Σ P'+s('j')+'·µ'+s('j'),'Σ µ'+s('j'))}`, 'j = 1..i, start from the most expensive class.', [`f̄${s('i')} = ${f('Σ P'+s('j'),'i')}`,`f̄${s('i')} = ${f('Σ µ'+s('j'),'Σ P'+s('j'))}`,`f̄${s('i')} = Σ P${s('j')}·µ${s('j')}`]],
+ ['EMSR','EMSR: critical ratio for θi', `P(D${s('1..i')} ≤ θ${s('i')}) = 1 − ${f('P'+s('i+1'),'f̄'+s('i'))}`, 'P(i+1) = price of the next cheaper class.', [`P(D${s('1..i')} ≤ θ${s('i')}) = ${f('P'+s('i+1'),'f̄'+s('i'))}`,`P(D${s('1..i')} ≤ θ${s('i')}) = 1 − ${f('f̄'+s('i'),'P'+s('i+1'))}`,`P(D${s('1..i')} ≤ θ${s('i')}) = 1 − ${f('P'+s('i'),'P'+s('1'))}`]],
+ ['EMSR','EMSR protection level θi', `θ${s('i')} = Σµ${s('j')} + z·${sq('Σ'+SG+s('j')+p(2))}`, '!Add VARIANCES, then take the root. Never add the σ\'s. Cheapest class gets C − θ(last).', [`θ${s('i')} = Σµ${s('j')} + z·Σ${SG}${s('j')}`,`θ${s('i')} = Σµ${s('j')} + z·Σ${SG}${s('j')}${p(2)}`,`θ${s('i')} = ${sq('Σµ'+s('j'))} + z${SG}`]],
+ ['Costs','Differential cost check: KEEP', `ticket prices · class-only services · pay-per-use costs × usage rate · extra profit from extra sales`, 'These change with which class the seat goes to.', ['fixed costs (security, rent)','costs pre-paid for every seat','sponsor\'s drinks revenue']],
+ ['Costs','Differential cost check: DELETE', `pre-paid for every seat · fixed costs · revenue that goes to someone else · sunk costs`, '!A cost pre-paid for ONE class before demand is known (e.g. full-price buffet 30 days ahead) is paid even if the protected seat stays empty → add it to Co.', ['class-only services','ticket prices','extra profit from extra sales']],
+],
+lean:[
+ ['Takt','Takt time of a stage', `TT = ${f('shifts × net shift × dedication','D')}`, 'Per stage: each stage can have its own shifts and dedication. D = daily demand.', [`TT = ${f('shifts × net shift × A','D')}`,`TT = ${f('D','shifts × net shift')}`,`TT = ${f('shifts × shift length','D')}`]],
+ ['Takt','What do you NOT subtract from takt?', `availability, breakdowns and set-ups`, 'Takt = customer demand rate. Subtract only breaks (net shift). Availability is used in the Available test, not in takt.', ['breaks','lunch','nothing is subtracted']],
+ ['DECAF','Capable test', `C/T ≤ TT`, 'Can the machine keep pace when it is running?', [`C/T ÷ A ≤ TT`,`C/T ≥ TT`,`C/T × A ≤ TT`]],
+ ['DECAF','Available test', `${f('C/T','A')} ≤ TT`, '!DIVIDE by availability (A < 1 makes the effective C/T longer). Multiplying by A is the most common mistake.', [`C/T × A ≤ TT`,`C/T ≤ TT × A`,`${f('A','C/T')} ≤ TT`]],
+ ['DECAF','DECAF = ?', `Dedicated · Capable · Available · Flexible`, 'Checklist before putting stages into a continuous-flow cell. Flexible = C/O small enough for the EPE.', ['Demand · Cost · Area · Flow','Dedicated · Cheap · Automatic · Fast','Delivery · Capacity · Availability · FIFO']],
+ ['Current','Inventory days of a buffer', `days = ${f('units','DAILY demand through it')}`, '!Daily, not weekly. And only the demand that flows through that buffer (std only, custom only…).', [`days = ${f('units','weekly demand')}`,`days = units × TT`,`days = ${f('units','total daily demand of all products')}`]],
+ ['Current','Production lead time', `LT = Σ inventory days`, 'Parallel branches: take the longest branch. RM days included.', ['LT = Σ C/T','LT = Σ C/O','LT = max inventory days']],
+ ['Current','Value-added time', `VA = Σ C/T (one per resource)`, 'Minutes, next to the days on the timeline.', ['VA = Σ C/T × A','VA = Σ (C/T + C/O)','VA = Σ inventory days']],
+ ['Current','Lead time via Little (lesson 04)', `LT = WIP × takt`, 'Same idea as L = λ·W.', [`LT = ${f('takt','WIP')}`,`LT = WIP ÷ takt`,`LT = WIP + takt`]],
+ ['EPE','Time available per day Ta', `Ta = shifts × net shift × dedication`, 'Dedication goes in Ta. Availability goes in Tp.', [`Ta = shifts × net shift × A`,`Ta = shifts × shift × dedication × A`,`Ta = net shift × D`]],
+ ['EPE','Production time per day Tp', `Tp = ${f('D × C/T','A')}`, '!Divide by A here too.', [`Tp = D × C/T × A`,`Tp = ${f('D × C/T','dedication')}`,`Tp = D × C/O`]],
+ ['EPE','EPE (every part every…)', `EPE ≥ ${f('Ts'+s('std'),'Ta − Tp'+s('std')+' − Tp'+s('cus')+' − Ts'+s('cus'))}`, 'Round UP to whole days. Company EPE = worst (largest) stage.', [`EPE ≥ ${f('Ts'+s('std'),'Ta')}`,`EPE ≥ ${f('Ta − Tp','Ts'+s('std'))}`,`EPE ≥ ${f('Ts'+s('std')+' + Ts'+s('cus'),'Ta − Tp')}`]],
+ ['EPE','Ts_std (numerator)', `Ts${s('std')} = n set-ups per cycle × C/O`, '!Count set-ups for EVERY attribute that triggers one (size AND geometry → n = sizes × geometries).', [`Ts${s('std')} = C/O`,`Ts${s('std')} = D × C/O`,`Ts${s('std')} = n × C/T`]],
+ ['EPE','Ts_cus (custom set-ups per day)', `Ts${s('cus')} = custom orders/day × C/O`, 'Only if customs need a set-up at THAT stage (e.g. not at Painting if customs use standard colours).', [`Ts${s('cus')} = C/O`,`Ts${s('cus')} = 0 always`,`Ts${s('cus')} = D${s('cus')} × C/T`]],
+ ['EPE','Denominator ≤ 0 means…', `EPE NOT feasible`, 'No time left for standard set-ups. Fix: SMED (manual set-ups only), cover breaks, or more shifts if allowed.', ['EPE = 0 days','EPE = 1 day','EPE is negative, use it']],
+ ['EPE','Max C/O for a target EPE', `C/O ≤ ${f('EPE × time left','n set-ups')}`, 'time left = Ta − Tp_std − Tp_cus − Ts_cus. Careful: if customs also need set-ups, C/O is in Ts_cus too.', [`C/O ≤ ${f('n','EPE × time left')}`,`C/O ≤ EPE × Ta`,`C/O ≤ ${f('time left','EPE')}`]],
+ ['EPE','When is SMED allowed?', `only for MANUAL set-ups`, '!"Fully automated, initiated with a single button" → C/O is fixed. Find time instead (cover breaks with relief operators).', ['always','only for automatic set-ups','never in the future state']],
+ ['Buffers','Internal supermarket size', `1.5 × EPE × D`, 'D = daily demand of the products it holds.', ['2 × EPE × D','EPE × D','1.5 × D']],
+ ['Buffers','Finished-goods supermarket size', `2 × EPE × D`, 'Bigger safety because it faces the customer.', ['1.5 × EPE × D','2 × D × interarrival','EPE × D']],
+ ['Buffers','Raw-material supermarket size', `2 × D × interarrival`, '!Use the NEW supplier interarrival if the text improves it.', ['1.5 × EPE × D','D × lead time','2 × EPE × D']],
+ ['Buffers','FIFO lane size', `1.5 × the daily demand it holds`, '= 1.5 days. Customs → FIFO (made to order).', ['2 × EPE × D','EPE × D','D × interarrival']],
+ ['Buffers','FIFO vs supermarket', `FIFO: made-to-order flow, first in first out<span class="box">Supermarket: stock of std items, refilled by pull</span>`, 'Everything downstream of the pacemaker must be FIFO.', ['they are the same thing','FIFO holds standard stock','supermarket is for customs']],
+ ['Cell','Operators in a cell', `n = ${f('Σ work content (C/T)','TT')} → round UP`, 'e.g. 1.71 → 2 operators.', [`n = ${f('TT','Σ C/T')}`,`n = number of stations`,`n = ${f('Σ C/T','TT')} → round down`]],
+ ['Cell','Cell C/T', `C/T${s('cell')} = ${f('Σ work content','operators')}`, 'Then run DECAF on the cell.', [`C/T${s('cell')} = Σ C/T`,`C/T${s('cell')} = max C/T`,`C/T${s('cell')} = ${f('operators','Σ C/T')}`]],
+ ['Cell','Cell availability', `A${s('cell')} = A${s('1')} × A${s('2')} × …`, 'If one machine stops, the whole cell stops.', [`A${s('cell')} = min A${s('i')}`,`A${s('cell')} = average A${s('i')}`,`A${s('cell')} = Σ A${s('i')}`]],
+ ['Pull','Pacemaker rule', `downstream of the pacemaker: FIFO / flow only`, 'Upstream is pulled with supermarkets. Only the pacemaker gets the schedule.', ['upstream must be FIFO','every stage gets the schedule','supermarket right after the pacemaker']],
+ ['Pull','Pitch', `pitch = pacemaker takt × pack size`, 'Slots per day = available time ÷ pitch (heijunka box).', ['pitch = takt ÷ pack size','pitch = EPE × D','pitch = C/T × pack size']],
+ ['Pull','Direct shipping or FG supermarket?', `customer LT &lt; production LT → FG supermarket<span class="box">customer accepts a long LT (customs) → make to order</span>`, 'Standard: short lead time and fluctuating demand → supermarket.', ['always ship directly','always build to stock','depends on availability']],
+],
+};
+
+
+/* quiz-only versions (keep the right answer the same length as the wrong ones) */
+const QZ={
+ 'queue-6':{a:`L${s('s')} = L${s('q')} + r`},
+ 'queue-17':{a:`L${s('q')} = ${f('2'+R+p(3),'1 − '+R+p(2))}`},
+ 'queue-21':{a:`${SG}${s('k')} = Σ${s('i=1..k')} ${R}${s('i')}`},
+ 'yield-0':{a:'costs → demand → values → Cu/Co → z → S1',w:['demand → z → Cu/Co → values → costs → S1','values → Cu/Co → costs → demand → S1 → z','Cu/Co → demand → z → S1 → costs → values']},
+ 'yield-1':{a:`z = ${f('x − '+M,SG)}`},
+ 'yield-13':{a:`C${s('o')} = disc − empty-seat value`},
+ 'yield-14':{a:'no LM: 0 · with LM: LM value',w:['no LM: P_disc · with LM: 0','always 0, with or without LM','no LM: P_full · with LM: P_LM − P_disc']},
+ 'yield-15':{a:`P(D &gt; S${s('1')}) = ${f('P'+s('d'),'P'+s('f'))}`},
+ 'yield-17':{a:`S${s('1')} = µ + z${SG}, A${s('2')} = C − S${s('1')}`,w:[`S${s('1')} = µ − z${SG}, A${s('2')} = C − S${s('1')}`,`S${s('1')} = µ + z${SG}, A${s('2')} = S${s('1')} − µ`,`S${s('1')} = C − µ − z${SG}, A${s('2')} = µ`]},
+ 'yield-20':{q:'Probability of reaching the profit target (X = full tickets needed)',a:`P = 1 − ${PH}(${f('X − '+M,SG)})`,w:[`P = ${PH}(${f('X − '+M,SG)})`,`P = 1 − ${PH}(${f(M+' − X',SG)})`,`P = 1 − ${PH}(${f('X − '+M,SG+p(2))})`]},
+ 'yield-21':{a:`P(NS ≤ OB) = ${f('C'+s('u'),'C'+s('u')+' + C'+s('o'))}`,w:[`P(NS ≤ OB) = ${f('C'+s('o'),'C'+s('u')+' + C'+s('o'))}`,`P(NS ≥ OB) = ${f('C'+s('u'),'C'+s('u')+' + C'+s('o'))}`,`P(NS ≤ OB) = ${f('C'+s('u'),'C'+s('o'))}`]},
+ 'yield-22':{a:'Cu = empty room · Co = bumped customer',w:['Cu = bumped customer · Co = empty room','Cu = full price · Co = discount price','Cu = compensation · Co = 0']},
+ 'yield-27':{q:'Differential cost check: which one do you KEEP?',a:'class-only services'},
+ 'yield-28':{q:'Differential cost check: which one do you DELETE?',a:'costs pre-paid for every seat'},
+ 'lean-12':{a:`Ts${s('std')} = n × C/O`},
+ 'lean-20':{a:'1.5 × D'},
+ 'lean-21':{q:'Customs (made to order) wait in a…',a:'FIFO lane',w:['internal supermarket','FG supermarket','RM supermarket']},
+ 'lean-27':{q:'Customers want it faster than your production lead time → you need…',a:'FG supermarket',w:['direct shipping','FIFO lane','make to order']},
+};
+const DECKS={queue:{name:'Queueing',c:'var(--q)'},yield:{name:'Yield',c:'var(--y)'},lean:{name:'Lean',c:'var(--l)'}};
+const CARDS=[];
+for(const d in DATA){DATA[d].forEach((r,i)=>CARDS.push({id:d+'-'+i,deck:d,topic:r[0],q:r[1],a:r[2],note:r[3],w:r[4]||[]}));}
+
+/* ---------- storage ---------- */
+const store={
+  get(k,def){try{return JSON.parse(localStorage.getItem('opsfc-'+k))??def}catch(e){return def}},
+  set(k,v){try{localStorage.setItem('opsfc-'+k,JSON.stringify(v))}catch(e){}}
+};
+let stats=store.get('stats',{}); // id -> {ok,bad}
+const mark=(id,ok)=>{const s=stats[id]||{ok:0,bad:0};ok?s.ok++:s.bad++;s.last=ok?1:0;stats[id]=s;store.set('stats',stats);};
+const isWeak=id=>stats[id]&&stats[id].last===0;
+
+/* ---------- state ---------- */
+let deck=store.get('deck','all'), mode=store.get('mode','cards');
+const $=q=>document.querySelector(q), main=$('#main');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pool=()=>CARDS.filter(c=>deck==='all'||c.deck===deck);
+const noteHTML=n=>n?`<div class="note${n[0]==='!'?' trap':''}"><b>${n[0]==='!'?'Trap':'Why'}</b> · ${n[0]==='!'?n.slice(1):n}</div>`:'';
+
+function setDeck(d){deck=d;store.set('deck',d);document.body.dataset.deck=d;
+  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.deck===d));render(true);}
+function setMode(m){mode=m;store.set('mode',m);
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===m));render(true);}
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>setDeck(b.dataset.deck));
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+
+/* ================= FLASHCARDS ================= */
+let fc={queue:[],total:0,done:0,weakOnly:false};
+function fcStart(){
+  let cs=pool(); if(fc.weakOnly) cs=cs.filter(c=>isWeak(c.id));
+  fc.queue=shuffle(cs); fc.total=cs.length; fc.done=0; fc.flipped=false;
+}
+function fcRender(){
+  const weakN=pool().filter(c=>isWeak(c.id)).length;
+  const head=`<div class="bar"><i style="width:${fc.total?fc.done/fc.total*100:0}%"></i></div>
+   <div class="meta"><span><b>${fc.done}</b> / ${fc.total} learned this round</span>
+   <label class="toggle"><input type="checkbox" id="weak" ${fc.weakOnly?'checked':''}> missed only (${weakN})</label></div>`;
+  if(!fc.queue.length){
+    main.innerHTML=head+(fc.total?`<div class="done"><h2>Deck done ✓</h2><p class="sub">${fc.total} cards. Missed ones are saved for "missed only".</p>
+      <div class="btns"><button class="btn got wide" id="again">Shuffle again</button></div></div>`
+      :`<div class="empty">No missed cards here. Nice.<br><br><button class="btn" id="again">Show all cards</button></div>`);
+    $('#again').onclick=()=>{if(!fc.total)fc.weakOnly=false;fcStart();fcRender()};
+    $('#weak').onchange=e=>{fc.weakOnly=e.target.checked;fcStart();fcRender()};
+    return;
+  }
+  const c=fc.queue[0], dk=DECKS[c.deck];
+  main.innerHTML=head+`
+  <div class="stage"><div class="card" id="card" style="--cc:${dk.c}">
+    <div class="face front"><div class="tag"><span>${dk.name} · ${c.topic}</span><em>${fc.queue.length} left</em></div>
+      <div class="prompt">${c.q}</div><div class="hint">tap to flip</div></div>
+    <div class="face back"><div class="tag"><span>${dk.name} · ${c.topic}</span><em>${c.q.length>38?'':c.q}</em></div>
+      <div class="formula${c.a.length>160?' small':''}">${c.a}</div>${noteHTML(c.note)}</div>
+  </div></div>
+  <div class="btns"><button class="btn again" id="b-again" disabled>✗ Again</button><button class="btn got" id="b-got" disabled>✓ Got it</button></div>`;
+  const card=$('#card');
+  card.onclick=fcFlip;
+  $('#b-again').onclick=()=>fcAnswer(false);
+  $('#b-got').onclick=()=>fcAnswer(true);
+  $('#weak').onchange=e=>{fc.weakOnly=e.target.checked;fcStart();fcRender()};
+  fc.flipped=false;
+}
+function fcFlip(){const card=$('#card');if(!card)return;fc.flipped=!fc.flipped;card.classList.toggle('flip',fc.flipped);
+  $('#b-again').disabled=$('#b-got').disabled=false;}
+function fcAnswer(ok){
+  if(!fc.queue.length)return;
+  const c=fc.queue.shift(); mark(c.id,ok);
+  if(ok) fc.done++; else fc.queue.splice(Math.min(fc.queue.length,3+(Math.random()*3|0)),0,c);
+  fcRender();
+}
+
+/* ================= PICK THE FORMULA ================= */
+let qz={list:[],i:0,score:0,n:0,weakOnly:false};
+function qzStart(){let cs=pool();if(qz.weakOnly)cs=cs.filter(c=>isWeak(c.id));qz.list=shuffle(cs);qz.i=0;qz.score=0;qz.n=0;}
+function qzRender(){
+  const weakN=pool().filter(c=>isWeak(c.id)).length;
+  const head=`<div class="bar"><i style="width:${qz.list.length?qz.i/qz.list.length*100:0}%"></i></div>
+   <div class="meta"><span class="score">${qz.score} / ${qz.n} right</span>
+   <label class="toggle"><input type="checkbox" id="weak" ${qz.weakOnly?'checked':''}> missed only (${weakN})</label></div>`;
+  if(qz.i>=qz.list.length){
+    main.innerHTML=head+(qz.list.length?`<div class="done"><h2>${qz.score} / ${qz.n}</h2><p class="sub">${Math.round(qz.score/Math.max(qz.n,1)*100)}% right. Wrong ones are saved as "missed".</p>
+      <div class="btns"><button class="btn got wide" id="again">New round</button></div></div>`:`<div class="empty">No missed cards here.<br><br><button class="btn" id="again">Show all</button></div>`);
+    $('#again').onclick=()=>{if(!qz.list.length)qz.weakOnly=false;qzStart();qzRender()};
+    $('#weak').onchange=e=>{qz.weakOnly=e.target.checked;qzStart();qzRender()};return;
+  }
+  const c0=qz.list[qz.i], dk=DECKS[c0.deck], c={...c0,...(QZ[c0.id]||{})};
+  let wrong=c.w.slice(0,3);
+  if(wrong.length<3){const others=shuffle(CARDS.filter(o=>o.deck===c.deck&&o.id!==c.id).map(o=>o.a));while(wrong.length<3)wrong.push(others.pop());}
+  const opts=shuffle([{h:c.a,ok:true},...wrong.map(h=>({h,ok:false}))]);
+  main.innerHTML=head+`<div class="qcard" style="--cc:${dk.c}">
+    <div class="tag"><span>${dk.name} · ${c.topic}</span><em>${qz.i+1} / ${qz.list.length}</em></div>
+    <div class="qtext">${c.q}</div>
+    <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${o.h}</button>`).join('')}</div>
+    <div class="fb" id="fb">${noteHTML(c.note)}<div class="btns"><button class="btn got wide" id="next">Next →</button></div></div></div>`;
+  main.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const o=opts[+b.dataset.k];qz.n++;if(o.ok)qz.score++;mark(c.id,o.ok);
+    main.querySelectorAll('.opt').forEach((x,k)=>{x.disabled=true;if(opts[k].ok)x.classList.add('right');});
+    if(!o.ok)b.classList.add('wrong');
+    $('#fb').classList.add('show');$('.score').textContent=`${qz.score} / ${qz.n} right`;
+    $('#next').focus({preventScroll:true});
+  });
+  $('#weak').onchange=e=>{qz.weakOnly=e.target.checked;qzStart();qzRender()};
+}
+
+/* ================= NUMBERS ================= */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.random()*a.length|0];
+const r2=x=>Math.round(x*100)/100;
+const fmt=x=>{const v=r2(x);return Math.abs(v)>=1000?v.toLocaleString('en-US',{maximumFractionDigits:2}):String(v)};
+/* standard normal */
+function Phi(z){const t=1/(1+0.2316419*Math.abs(z)),d=0.3989422804*Math.exp(-z*z/2);
+  let pr=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-pr:pr;}
+function zFor(p){ // nearest table z, course rule
+  const neg=p<0.5, q=neg?1-p:p; let best=0,bd=9;
+  for(let i=0;i<300;i++){const z=i/100,d=Math.abs(Phi(z)-q);if(d<bd){bd=d;best=z}}
+  return neg?-best:best;}
+
+const GENS=[
+ {deck:'queue',t:'M/M/1 waiting time',g(){
+   const l=rnd(6,20),m=l+rnd(2,8),rho=l/m,wq=rho/(m-l)*60,ws=60/(m-l),lq=rho*rho/(1-rho);
+   return {q:`One server. Arrivals <b>λ = ${l}/h</b>, service <b>µ = ${m}/h</b>. Average <b>waiting time in queue</b> W<sub>q</sub>, in minutes?`,
+    ans:wq,unit:'min',wr:[[ws,'that is Ws: you added the service time'],[rho/(m-l),'forgot × 60: that is hours'],[lq,'that is Lq, a number of people']],
+    steps:[`ρ = λ/µ = ${l}/${m} = ${fmt(rho)}`,`W<sub>q</sub> = ρ/(µ − λ) = ${fmt(rho)}/${m-l} h`,`= ${fmt(rho/(m-l))} h × 60 = <b>${fmt(wq)} min</b>`]};}},
+ {deck:'queue',t:'M/M/2 queue length',g(){
+   const m=rnd(5,12),l=Math.round(m*(1.1+Math.random()*0.7)),r=l/m,rho=r/2,lq=r**3/(4-r*r);
+   return {q:`One queue, <b>2 servers</b>. λ = <b>${l}/h</b>, µ = <b>${m}/h</b> per server. Average number <b>waiting</b> L<sub>q</sub>?`,
+    ans:lq,unit:'people',wr:[[rho*rho/(1-rho),'used the M/M/1 formula with ρ = λ/2µ'],[2*rho**3/(1-rho),'forgot the square: it is 1 − ρ²'],[lq+r,'that is Ls = Lq + r']],
+    steps:[`r = λ/µ = ${fmt(r)}, ρ = r/2 = ${fmt(rho)} < 1 ✓`,`L<sub>q</sub> = r³/(4 − r²) = ${fmt(r**3)}/${fmt(4-r*r)}`,`= <b>${fmt(lq)}</b> (same as 2ρ³/(1 − ρ²))`]};}},
+ {deck:'queue',t:'Little\'s law',g(){
+   const l=pick([12,18,24,30,36,40,45,60]),w=pick([5,6,8,10,12,15,20]),L=l*w/60;
+   return {q:`Customers arrive at <b>${l} per hour</b> and spend on average <b>${w} minutes</b> in the shop. How many are in the shop on average?`,
+    ans:L,unit:'people',wr:[[l*w,'mixed units: convert minutes to hours'],[l/w,'L = λ·W, not λ/W'],[w/l*60,'that is W/λ']],
+    steps:[`W = ${w} min = ${fmt(w/60)} h`,`L = λ · W = ${l} × ${fmt(w/60)} = <b>${fmt(L)}</b>`]};}},
+ {deck:'queue',t:'Non-preemptive priority',g(){
+   const m=pick([10,12,15,20]);let l1,l2;do{l1=rnd(2,7);l2=rnd(2,7)}while((l1+l2)/m>0.85||(l1+l2)/m<0.5);
+   const r1=l1/m,r2_=l2/m,s1=r1,s2=r1+r2_,w0=s2/m,wq2=w0/((1-s1)*(1-s2))*60,wrongR=w0/((1-s1)*(1-r2_))*60,wq1=w0/(1-s1)*60;
+   return {q:`M/M/1, non-preemptive priority. µ = <b>${m}/h</b>, class 1 λ<sub>1</sub> = <b>${l1}/h</b>, class 2 λ<sub>2</sub> = <b>${l2}/h</b>. W<sub>q2</sub> in minutes?`,
+    ans:wq2,unit:'min',wr:[[wrongR,'used (1 − ρ2), must be (1 − σ2)'],[wq1,'that is Wq1'],[wq2+60/m,'that is Ws2 (added 1/µ)']],
+    steps:[`ρ<sub>1</sub> = ${fmt(r1)}, ρ<sub>2</sub> = ${fmt(r2_)}, σ<sub>1</sub> = ${fmt(s1)}, σ<sub>2</sub> = ${fmt(s2)}`,`W<sub>0</sub> = ρ/µ = ${fmt(s2)}/${m} = ${fmt(w0*60)} min`,
+      `W<sub>q2</sub> = W<sub>0</sub>/((1 − σ<sub>1</sub>)(1 − σ<sub>2</sub>)) = ${fmt(w0*60)}/(${fmt(1-s1)} × ${fmt(1-s2)}) = <b>${fmt(wq2)} min</b>`]};}},
+ {deck:'queue',t:'Utilisation with s servers',g(){
+   const s_=rnd(2,4),m=rnd(6,12),l=Math.round(s_*m*(0.6+Math.random()*0.3)),rho=l/(s_*m);
+   return {q:`<b>${s_} servers</b>, one queue. λ = <b>${l}/h</b>, µ = <b>${m}/h</b> per server. Utilisation ρ?`,
+    ans:rho,unit:'',wr:[[l/m,'that is r = λ/µ (busy servers)'],[l*s_*m/1000,'multiplied instead of dividing'],[s_*m/l,'upside down']],
+    steps:[`ρ = λ/(s·µ) = ${l}/(${s_} × ${m}) = <b>${fmt(rho)}</b>`]};}},
+ {deck:'yield',t:'Protection level (Littlewood)',g(){
+   const pf=pick([80,100,120,150,200]),pd=Math.round(pf*pick([0.4,0.5,0.6,0.7])),mu=rnd(6,14)*10,sg=rnd(10,30),C=mu*2+rnd(2,8)*10;
+   const cu=pf-pd,co=pd,ratio=cu/(cu+co),z=zFor(ratio),S1=Math.round(mu+z*sg);
+   return {q:`Capacity <b>${C}</b>. Full price <b>€${pf}</b>, discount <b>€${pd}</b>, no extras. Full-price demand normal, µ = <b>${mu}</b>, σ = <b>${sg}</b>. Protection level S<sub>1</sub>?`,
+    ans:S1,unit:'seats',int:true,wr:[[Math.round(mu-z*sg),'used Co/(Cu+Co): sign of z flipped'],[C-S1,'that is the discount quota C − S1'],[mu,'just protected the mean']],
+    steps:[`C<sub>u</sub> = ${pf} − ${pd} = ${cu}, C<sub>o</sub> = ${co}`,`ratio = ${cu}/${cu+co} = ${fmt(ratio)} → z = ${z.toFixed(2)} (nearest table value)`,`S<sub>1</sub> = ${mu} + ${z.toFixed(2)} × ${sg} = ${fmt(mu+z*sg)} → <b>${S1}</b>`,`Discount quota = ${C} − ${S1} = ${C-S1}`]};}},
+ {deck:'yield',t:'σ from a percentile',g(){
+   const mu=rnd(5,15)*10,a=pick([0.1,0.15,0.2,0.25,0.3]),k=mu+rnd(1,4)*10,z=zFor(1-a),sg=(k-mu)/z;
+   return {q:`Mean demand <b>${mu}</b>. There is a <b>${a*100}%</b> chance demand exceeds <b>${k}</b>. σ = ?`,
+    ans:sg,unit:'',wr:[[(k-mu)/Math.abs(zFor(a))*-1,'looked up a instead of 1 − a (z came out negative)'],[(k-mu)*z,'multiplied by z'],[(k-mu)/a,'divided by the probability, not by z']],
+    steps:[`P(D ≤ ${k}) = 1 − ${a} = ${fmt(1-a)} → z = ${z.toFixed(2)}`,`σ = (k − µ)/z = ${k-mu}/${z.toFixed(2)} = <b>${fmt(sg)}</b>`]};}},
+ {deck:'yield',t:'z from the table',g(){
+   let pr=r2(0.05+Math.random()*0.9);if(Math.abs(pr-0.5)<0.03)pr=0.62;const z=zFor(pr);
+   return {q:`Critical ratio P(D ≤ S<sub>1</sub>) = <b>${pr.toFixed(2)}</b>. Which z do you use?`,
+    ans:z,unit:'',zfmt:true,wr:[[-z,'wrong sign: ratio '+(pr<0.5?'< 0.5 → z negative':'> 0.5 → z positive')],[z+(z>=0?0.1:-0.1),'read the wrong row'],[pr,'that is the probability, not z']],
+    steps:[pr<0.5?`p < 0.5 → look up 1 − p = ${(1-pr).toFixed(2)} → z = ${Math.abs(z).toFixed(2)} → put a minus: <b>${z.toFixed(2)}</b>`:`Φ(z) = ${pr.toFixed(2)} → nearest table value → <b>z = ${z.toFixed(2)}</b>`]};}},
+ {deck:'yield',t:'Cu / Co with last minute',g(){
+   const pf=pick([60,80,100]),pd=Math.round(pf*0.6),lm=Math.round(pf*0.45),cu=pf-pd,co=pd-lm;
+   return {q:`Full <b>€${pf}</b>, discount <b>€${pd}</b>. An empty protected seat can always be sold last minute at <b>€${lm}</b>. No other extras. C<sub>o</sub> = ?`,
+    ans:co,unit:'€',int:true,wr:[[pd,'forgot the last-minute value of the empty seat'],[cu,'that is Cu'],[pf-lm,'full − LM is not a cost here']],
+    steps:[`C<sub>o</sub> = discounted − value of an empty protected seat`,`= ${pd} − ${lm} = <b>€${co}</b>`,`(C<sub>u</sub> = ${pf} − ${pd} = ${cu})`]};}},
+ {deck:'lean',t:'Takt time',g(){
+   const sh=rnd(1,3),br=pick([30,60]),ns=480-br,ded=pick([1,1,0.6,0.75,0.8]),D=pick([20,30,40,50,60,70]),tt=sh*ns*ded/D;
+   return {q:`Stage runs <b>${sh} shift${sh>1?'s':''}</b> of 480 min with <b>${br} min breaks</b>, <b>${ded*100}% dedicated</b> to this family. Daily demand <b>${D}</b>. Takt (min/pc)?`,
+    ans:tt,unit:'min',wr:[[sh*480*ded/D,'did not remove the breaks'],[sh*ns/D,'forgot dedication'],[ns*ded/D,'used one shift']],
+    steps:[`net shift = 480 − ${br} = ${ns}`,`TT = ${sh} × ${ns} × ${ded} / ${D} = <b>${fmt(tt)} min/pc</b>`]};}},
+ {deck:'lean',t:'Available test',g(){
+   const ct=rnd(20,45),A=pick([0.85,0.9,0.92,0.95]),eff=ct/A;
+   return {q:`C/T = <b>${ct} min</b>, availability <b>${A*100}%</b>. Effective C/T to compare with takt?`,
+    ans:eff,unit:'min',wr:[[ct*A,'multiplied by A: divide!'],[ct,'that is the Capable test'],[ct+ct*(1-A),'approximation, not the course formula']],
+    steps:[`Available: C/T ÷ A = ${ct} ÷ ${A} = <b>${fmt(eff)} min</b>`,`Pass if ≤ TT`]};}},
+ {deck:'lean',t:'EPE',g(){
+   let o;do{const sh=pick([2,3]),Ta=sh*450,n=pick([2,3,4,6]),co=pick([15,20,30,40,45]),ds=rnd(15,40),dc=rnd(0,8),ct=rnd(15,40),A=pick([0.85,0.9,0.95]),
+     cusSetup=dc>0&&Math.random()<0.6,tps=ds*ct/A,tpc=dc*ct/A,tsc=cusSetup?dc*co:0,left=Ta-tps-tpc-tsc;o={sh,Ta,n,co,ds,dc,ct,A,cusSetup,tps,tpc,tsc,left};}while(o.left<25||o.n*o.co/o.left>3.5||o.n*o.co/o.left<0.4);
+   const {sh,Ta,n,co,ds,dc,ct,A,cusSetup,tps,tpc,tsc,left}=o,epe=n*co/left,wrongA=n*co/(Ta-ds*ct*A-dc*ct*A-tsc);
+   return {q:`${sh} shifts × 450 min. <b>${n}</b> standard variants, C/O <b>${co} min</b>, C/T <b>${ct} min</b>, A <b>${A*100}%</b>. Demand: <b>${ds}</b> std${dc?` + <b>${dc}</b> custom`:''}/day.${dc?(cusSetup?' Each custom needs its own set-up.':' Customs need no set-up here.'):''} EPE in days (before rounding)?`,
+    ans:epe,unit:'days',wr:[[wrongA,'multiplied by A in Tp: divide!'],[cusSetup?n*co/(Ta-tps-tpc):n*co/Ta,cusSetup?'forgot the custom set-ups (Ts_cus)':'forgot to subtract production time'],[co/left,'used one set-up, not n']],
+    steps:[`Ta = ${sh} × 450 = ${Ta}`,`Tp = ${ds+dc} × ${ct} / ${A} = ${fmt(tps+tpc)}`,cusSetup?`Ts<sub>cus</sub> = ${dc} × ${co} = ${tsc}`:'Ts<sub>cus</sub> = 0',`time left = ${fmt(left)}`,`EPE = ${n} × ${co} / ${fmt(left)} = <b>${fmt(epe)}</b> → round up to ${Math.max(1,Math.ceil(r2(epe)))} d`]};}},
+ {deck:'lean',t:'Buffer sizing',g(){
+   const type=pick(['int','fg','rm','fifo']),D=pick([20,25,30,40,60]),epe=pick([1,2,3]),ia=pick([5,10]);
+   const m={int:[1.5*epe*D,`internal supermarket = 1.5 × EPE × D = 1.5 × ${epe} × ${D}`],fg:[2*epe*D,`FG supermarket = 2 × EPE × D = 2 × ${epe} × ${D}`],rm:[2*D*ia,`RM = 2 × D × interarrival = 2 × ${D} × ${ia}`],fifo:[1.5*D,`FIFO = 1.5 × D = 1.5 × ${D}`]}[type];
+   const nm={int:'an internal supermarket',fg:'the finished-goods supermarket',rm:'the raw-material supermarket',fifo:'a FIFO lane'}[type];
+   const all=[1.5*epe*D,2*epe*D,2*D*ia,1.5*D,epe*D].filter(v=>v!==m[0]);
+   return {q:`Daily demand <b>${D}</b>, refilling stage EPE <b>${epe} day${epe>1?'s':''}</b>, supplier interarrival <b>${ia} days</b>. Size of <b>${nm}</b>?`,
+    ans:m[0],unit:'pcs',int:true,wr:shuffle(all).slice(0,3).map(v=>[v,'wrong multiplier: int SM 1.5·EPE·D · FG 2·EPE·D · RM 2·D·IA · FIFO 1.5·D']),
+    steps:[m[1]+` = <b>${fmt(m[0])}</b>`]};}},
+ {deck:'lean',t:'Operators in a cell',g(){
+   const cts=[rnd(3,9),rnd(3,9),rnd(3,9)],sum=cts.reduce((a,b)=>a+b),tt=r2(sum/(1.2+Math.random()*1.6)),n=Math.ceil(sum/tt);
+   return {q:`Manual work content in the cell: <b>${cts.join(' + ')} min</b>. Takt <b>${fmt(tt)} min</b>. How many operators?`,
+    ans:n,unit:'',int:true,wr:[[Math.floor(sum/tt),'rounded down: always round UP'],[cts.length,'one per station is not the rule'],[n+1,'one too many']],
+    steps:[`n = Σ work / TT = ${sum} / ${fmt(tt)} = ${fmt(sum/tt)} → round up = <b>${n}</b>`,`Cell C/T = ${sum}/${n} = ${fmt(sum/n)} min`]};}},
+ {deck:'lean',t:'Inventory days',g(){
+   const D=pick([20,25,30,40,50]),inv=D*rnd(2,12),days=inv/D;
+   return {q:`<b>${inv} pcs</b> sit before a stage. Demand <b>${D}/day</b>, 5 days a week. Inventory in days?`,
+    ans:days,unit:'days',wr:[[inv/(D*5),'divided by weekly demand'],[inv*D/1000,'multiplied'],[days*5,'converted to working days twice']],
+    steps:[`days = units / daily demand = ${inv} / ${D} = <b>${fmt(days)}</b>`]};}},
+];
+
+let nm={cur:null,score:0,n:0};
+function nmNew(){const gs=GENS.filter(g=>deck==='all'||g.deck===deck);const g=pick(gs);const o=g.g();o.deck=g.deck;o.t=g.t;
+  const show=v=>o.zfmt?v.toFixed(2):o.int?String(Math.round(v)):fmt(v);
+  const seen=new Set([show(o.ans)]),opts=[{v:show(o.ans),ok:true}];
+  for(const [v,why] of o.wr){let sv=show(v);if(!isFinite(v)||seen.has(sv))continue;seen.add(sv);opts.push({v:sv,ok:false,why});}
+  let k=1;while(opts.length<4){const v=show(o.ans*(1+0.3*k*(k%2?1:-1)));k++;if(!seen.has(v)){seen.add(v);opts.push({v,ok:false,why:'off by a bit'});}}
+  o.opts=shuffle(opts.slice(0,4));nm.cur=o;}
+function nmRender(){
+  if(!nm.cur)nmNew();const o=nm.cur,dk=DECKS[o.deck];
+  main.innerHTML=`<div class="meta"><span class="score">${nm.score} / ${nm.n} right</span><span>new numbers every time</span></div>
+  <div class="qcard" style="--cc:${dk.c}"><div class="tag"><span>${dk.name} · ${o.t}</span><em>${o.unit}</em></div>
+   <div class="qtext num">${o.q}</div>
+   <div class="opts">${o.opts.map((x,k)=>`<button class="opt numopt" data-k="${k}">${x.v}${o.unit&&o.unit!=='€'?' <small style="font-weight:400;color:var(--mut)">'+o.unit+'</small>':''}</button>`).join('')}</div>
+   <div class="fb" id="fb"><div class="steps">${o.steps.map(x=>`<div>${x}</div>`).join('')}</div>
+   <div class="btns"><button class="btn got wide" id="next">Next →</button></div></div></div>`;
+  main.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const x=o.opts[+b.dataset.k];nm.n++;if(x.ok)nm.score++;
+    main.querySelectorAll('.opt').forEach((y,k)=>{y.disabled=true;if(o.opts[k].ok)y.classList.add('right');});
+    if(!x.ok){b.classList.add('wrong');b.insertAdjacentHTML('beforeend',`<span class="why">${x.why}</span>`);}
+    $('#fb').classList.add('show');$('.score').textContent=`${nm.score} / ${nm.n} right`;
+  });
+  $('#next').onclick=()=>{nmNew();nmRender();window.scrollTo({top:0,behavior:'smooth'})};
+}
+
+/* ---------- router ---------- */
+function render(reset){
+  if(mode==='cards'){if(reset)fcStart();fcRender();}
+  else if(mode==='quiz'){if(reset)qzStart();qzRender();}
+  else{if(reset)nm.cur=null;nmRender();}
+}
+main.addEventListener('click',e=>{if(mode==='quiz'&&e.target.id==='next'){qz.i++;qzRender();}});
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(mode==='cards'){
+    if(e.key===' '){e.preventDefault();fcFlip();}
+    else if(e.key==='ArrowLeft'&&fc.flipped)fcAnswer(false);
+    else if(e.key==='ArrowRight'&&fc.flipped)fcAnswer(true);
+  } else if((e.key==='Enter'||e.key==='ArrowRight')&&$('#fb.show'))$('#next').click();
+  else if(/^[1-4]$/.test(e.key)){const b=main.querySelectorAll('.opt')[+e.key-1];if(b&&!b.disabled)b.click();}
+});
+/* swipe on flashcards */
+let sx=null;main.addEventListener('touchstart',e=>{if(mode==='cards')sx=e.touches[0].clientX},{passive:true});
+main.addEventListener('touchend',e=>{if(sx===null||!fc.flipped)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>70)fcAnswer(dx>0);},{passive:true});
+
+setDeck(deck);setMode(mode);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
